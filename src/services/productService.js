@@ -1,6 +1,15 @@
 // Importaciones de firebase (si es necesario)
 import { db } from "../firebase/config";
-import { doc, runTransaction } from "firebase/firestore"; // Función para crear un producto con un ID consecutivo en Firestore
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDocs,
+  runTransaction,
+  updateDoc,
+} from "firebase/firestore";
+
+// Función para crear un producto con un ID consecutivo en Firestore
 
 export async function crearProductoConsecutivo(nuevoProducto) {
   const contadorRef = doc(db, "contadores", "productos");
@@ -36,4 +45,27 @@ export async function crearProductoConsecutivo(nuevoProducto) {
 
     return String(siguienteId);
   });
+}
+
+// READ: obtiene todos los productos y usa el ID del documento como ID del producto.
+export async function obtenerProductos() {
+  const productosRef = collection(db, "productos");
+  const respuesta = await getDocs(productosRef);
+
+  return respuesta.docs.map((documento) => ({
+    ...documento.data(),
+    id: Number(documento.id),
+  }));
+}
+
+// UPDATE: actualiza los campos de un producto existente.
+export async function actualizarProducto(id, datosActualizados) {
+  const productoRef = doc(db, "productos", String(id));
+  await updateDoc(productoRef, datosActualizados);
+}
+
+// DELETE: elimina el documento del producto indicado.
+export async function eliminarProducto(id) {
+  const productoRef = doc(db, "productos", String(id));
+  await deleteDoc(productoRef);
 }

@@ -8,7 +8,12 @@
 }
 */
 .header {
-  background: linear-gradient(90deg, var(--color-brand-deep) 0%, var(--color-brand) 52%, #612337 100%);
+  background: linear-gradient(
+    90deg,
+    var(--color-brand-deep) 0%,
+    var(--color-brand) 52%,
+    #612337 100%
+  );
   color: var(--color-surface);
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -91,6 +96,9 @@
   transition:
     background-color 160ms ease,
     border-color 160ms ease;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
 }
 
 .link:hover,

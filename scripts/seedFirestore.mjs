@@ -1,5 +1,4 @@
 import { readFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
 import { initializeApp, applicationDefault } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 
@@ -47,16 +46,23 @@ async function ejecutarSeed() {
   // 4. Preparar las escrituras
   const batch = db.batch();
 
+  const ultimoId = Math.max(...productos.map((producto) => producto.id));
+
   for (const producto of productos) {
     const referencia = db.collection("productos").doc(String(producto.id));
 
     batch.set(referencia, producto);
   }
 
+  const contadorRef = db.collection("contadores").doc("productos");
+  batch.set(contadorRef, { ultimoId });
+
   // 5. Confirmar la carga
   await batch.commit();
 
-  console.log(`Seed completado: ${productos.length} productos cargados.`);
+  console.log(
+    `Seed de showroom-commerce-firebase completado: ${productos.length} productos y contador hasta ${ultimoId}.`,
+  );
 }
 
 // 6. Ejecutar y gestionar errores

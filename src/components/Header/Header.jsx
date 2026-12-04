@@ -1,8 +1,11 @@
 import { useCart } from "../../context/useCart";
 import styles from "./Header.module.css";
 import { Link } from "react-router-dom";
+import { useAuth } from "../../context/useAuth";
+import LogoutButton from "../LogoutButton/LogoutButton";
 
 function Header() {
+  const { user, rol, loading: authLoading } = useAuth();
   // Usamos el hook para acceder a la función.
   const { getCartQuantity } = useCart();
   const totalItems = getCartQuantity();
@@ -24,16 +27,8 @@ function Header() {
             Productos
           </Link>
 
-          <Link className={styles.link} to="/alta">
-            Alta
-          </Link>
-
           <Link className={styles.link} to="/nosotros">
             Nosotros
-          </Link>
-
-          <Link className={styles.link} to="/admin/cupones">
-            Cupones
           </Link>
 
           <Link className={styles.link} to="/contacto">
@@ -62,6 +57,38 @@ function Header() {
               <circle cx="19" cy="21" r="1" />
             </svg>
           </Link>
+
+          {rol === "admin" && (
+            <>
+              <Link className={styles.link} to="/alta">
+                Alta
+              </Link>
+
+              <Link className={styles.link} to="/admin/productos">
+                Gestión
+              </Link>
+
+              <Link className={styles.link} to="/admin/cupones">
+                Cupones
+              </Link>
+            </>
+          )}
+
+          {authLoading ? (
+            <span role="status">Verificando sesión...</span>
+          ) : user ? (
+            <LogoutButton className={styles.link} />
+          ) : (
+            <>
+              <Link className={styles.link} to="/login">
+                Ingresar
+              </Link>
+
+              <Link className={styles.link} to="/registro">
+                Registrarse
+              </Link>
+            </>
+          )}
         </nav>
       </div>
     </header>

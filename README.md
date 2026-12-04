@@ -1,60 +1,79 @@
-# Showroom Commerce
+# Showroom | Casa Cuero
 
-Aplicación web de comercio electrónico desarrollada con React y Vite. Permite explorar un catálogo de productos, consultar el detalle de cada artículo, gestionar un carrito y mostrar información del equipo. Firestore proporciona los datos del catálogo, el equipo y los cupones.
+Aplicación de comercio electrónico desarrollada como proyecto final del curso de React. Permite consultar productos, ver sus detalles, administrar el catálogo y los cupones, y gestionar un carrito de compras.
 
 ## Funcionalidades
 
-- Catálogo de productos obtenido desde la colección `productos` de Firestore.
-- Vista de detalle para cada producto.
-- Carrito con controles para ajustar cantidades, quitar artículos y vaciar la selección.
-- Formulario de alta de productos, con asignación consecutiva de identificador mediante una transacción de Firestore y carga de imágenes a ImgBB.
-- Sección «Nosotros» que presenta los perfiles guardados en la colección `equipo`.
-- Pantalla de administración de cupones conectada a la colección `cupones`.
-- Diseño adaptable a distintos tamaños de pantalla.
+- Inicio y catálogo conectados a Cloud Firestore.
+- Listado de productos y vista de detalle.
+- Administración de productos: crear, consultar, editar y eliminar.
+- Formulario de productos con validaciones, stock por talle y vista previa de imagen. Las imágenes pueden cargarse a ImgBB o indicarse mediante una URL o ruta disponible para la aplicación.
+- Carrito global con Context API: agregar productos, ajustar cantidades, quitar artículos y vaciar el carrito.
+- Registro, inicio y cierre de sesión con Firebase Authentication.
+- Rutas de administración protegidas por rol.
+- Administración de cupones: crear, consultar y eliminar.
+- Sección Nosotros con lectura del equipo desde Firestore.
+- Interfaz adaptable a distintos tamaños de pantalla.
 
 ## Tecnologías
 
-- React 19 y React DOM
-- Vite 8
+- React y React DOM
+- Vite
 - React Router
-- Firebase Web SDK y Cloud Firestore
+- Firebase Authentication y Cloud Firestore
 - CSS Modules
-- ImgBB para alojar las imágenes cargadas desde el formulario
+- ImgBB para la carga opcional de imágenes desde archivos
 
-## Requisitos
+## Requisitos previos
 
-- Node.js compatible con la versión de Vite indicada en `package.json`.
-- npm
-- Un proyecto Firebase con Cloud Firestore configurado.
-- Una API key de ImgBB si se va a utilizar la carga de imágenes.
+- Node.js y npm, en versiones compatibles con Vite.
+- Un proyecto de Firebase con Cloud Firestore y el proveedor Correo electrónico/contraseña habilitados en Authentication.
+- Una cuenta y una API key de ImgBB solo si se van a cargar imágenes desde archivos.
 
-## Instalación y ejecución
+## Instalación y ejecución local
 
 Cloná el repositorio e instalá las dependencias:
 
-```bash
+~~~bash
 git clone https://github.com/ChristianQuiroga/showroom-react-preentrega.git
 cd showroom-react-preentrega
 npm install
-```
+~~~
 
-Creá un archivo `.env.local` en la raíz del proyecto, tomando como referencia `.env.example`, y completá la configuración de Firebase. Para habilitar la carga de imágenes, completá también `VITE_IMGBB_API_KEY`.
+### Variables de entorno
 
-```env
-VITE_FIREBASE_API_KEY=
-VITE_FIREBASE_AUTH_DOMAIN=
-VITE_FIREBASE_PROJECT_ID=
-VITE_FIREBASE_STORAGE_BUCKET=
-VITE_FIREBASE_MESSAGING_SENDER_ID=
-VITE_FIREBASE_APP_ID=
-VITE_IMGBB_API_KEY=
-```
+Vite lee distintos archivos según el modo:
 
-Iniciá el servidor de desarrollo:
+- `npm run dev` usa `.env.development`.
+- `npm run build` usa `.env.production`.
+- `npm run preview` muestra la compilación creada por `npm run build`; las variables ya quedaron incorporadas durante esa compilación.
 
-```bash
+En una instalación nueva, copiá `.env.example` para crear los archivos que necesites:
+
+~~~bash
+cp .env.example .env.development
+cp .env.example .env.production
+~~~
+
+Completá las variables correspondientes en cada archivo. Para desarrollo local, alcanza con configurar `.env.development`. Para compilar localmente, configurá también `.env.production`. En Vercel, cargá las variables en la configuración del proyecto. No publiques ni subas archivos `.env` al repositorio.
+
+Variables utilizadas:
+
+| Variable | Uso |
+| --- | --- |
+| `VITE_FIREBASE_API_KEY` | Configuración del cliente web de Firebase |
+| `VITE_FIREBASE_AUTH_DOMAIN` | Dominio de autenticación de Firebase |
+| `VITE_FIREBASE_PROJECT_ID` | Identificador del proyecto Firebase |
+| `VITE_FIREBASE_STORAGE_BUCKET` | Bucket de Firebase |
+| `VITE_FIREBASE_MESSAGING_SENDER_ID` | Identificador de mensajería de Firebase |
+| `VITE_FIREBASE_APP_ID` | Identificador de la aplicación web de Firebase |
+| `VITE_IMGBB_API_KEY` | Carga opcional de imágenes desde archivos |
+
+Iniciá el servidor local:
+
+~~~bash
 npm run dev
-```
+~~~
 
 Vite mostrará en la terminal la dirección local para abrir la aplicación.
 
@@ -62,43 +81,65 @@ Vite mostrará en la terminal la dirección local para abrir la aplicación.
 
 | Comando | Uso |
 | --- | --- |
-| `npm run dev` | Inicia el servidor local de desarrollo. |
-| `npm run lint` | Ejecuta ESLint sobre el proyecto. |
-| `npm run build` | Genera la versión de producción en `dist/`. |
-| `npm run preview` | Sirve localmente la última compilación para revisarla. |
+| `npm run dev` | Inicia el servidor de desarrollo. |
+| `npm run lint` | Ejecuta ESLint. |
+| `npm run build` | Genera la compilación de producción en `dist/`. |
+| `npm run preview` | Sirve localmente la última compilación de `dist/`. |
 
-## Rutas principales
+Para revisar una compilación local:
 
-| Ruta | Pantalla |
-| --- | --- |
-| `/` | Inicio |
-| `/productos` | Catálogo |
-| `/producto/:id` | Detalle del producto |
-| `/alta` | Alta de productos |
-| `/nosotros` | Equipo |
-| `/admin/cupones` | Administración de cupones |
-| `/carrito` | Carrito de compras |
-| `/contacto` | Contacto |
-
-## Datos en Firebase
-
-La aplicación consulta datos de Cloud Firestore. Entre las colecciones utilizadas están `productos`, `equipo` y `cupones`; el alta de productos también utiliza el documento `contadores/productos` para generar identificadores consecutivos.
-
-Las operaciones disponibles dependen de las reglas de seguridad configuradas en el proyecto Firebase. En el entorno de producción actual, Firestore permite lectura y bloquea escritura; por eso las acciones que crean o eliminan productos y cupones requieren permisos de escritura y no se completan allí con las reglas vigentes. No cambies las reglas de producción para habilitar formularios sin definir antes una política de acceso adecuada.
-
-## Variables y seguridad
-
-Las variables con prefijo `VITE_` se incorporan al código que recibe el navegador. La configuración del SDK web de Firebase está diseñada para usarse en cliente, pero el acceso a los datos debe protegerse con reglas de Firestore. No guardes contraseñas, claves privadas ni credenciales de Firebase Admin en variables `VITE_` ni en este repositorio.
-
-La API key de ImgBB se usa desde el navegador para subir imágenes, por lo que queda expuesta al cliente. No la trates como un secreto; limitá su uso desde el proveedor o trasladá la operación de carga a un servicio de backend si necesitás protegerla.
-
-## Compilación
-
-Para crear y revisar la compilación de producción:
-
-```bash
+~~~bash
 npm run build
 npm run preview
-```
+~~~
 
-La salida queda en `dist/`, que es el directorio que puede publicar un servicio de hosting estático como Vercel.
+## Rutas
+
+| Ruta | Pantalla | Acceso |
+| --- | --- | --- |
+| `/` | Inicio | Público |
+| `/productos` | Catálogo | Público |
+| `/producto/:id` | Detalle del producto | Público |
+| `/nosotros` | Equipo | Público |
+| `/contacto` | Contacto | Público; vista básica |
+| `/carrito` | Carrito de compras | Público |
+| `/login` | Inicio de sesión | Público |
+| `/registro` | Registro | Público |
+| `/alta` | Alta de productos | Administrador |
+| `/admin/productos` | Gestión de productos | Administrador |
+| `/admin/cupones` | Gestión de cupones | Administrador |
+
+## Datos de Firebase
+
+La aplicación utiliza estas colecciones y documentos de Cloud Firestore:
+
+| Colección o documento | Uso |
+| --- | --- |
+| `productos` | Catálogo de productos |
+| `contadores/productos` | Contador para asignar identificadores consecutivos a productos |
+| `equipo` | Perfiles que se muestran en Nosotros |
+| `cupones` | Cupones administrados desde el panel |
+| `usuarios/{uid}` | Perfil y rol asociado al usuario de Firebase Authentication |
+
+Las cuentas y contraseñas se gestionan en Firebase Authentication. La colección usuarios contiene el perfil y el rol de cada cuenta. Si el perfil no existe, la aplicación trata a la cuenta como usuario común. El acceso a las pantallas administrativas requiere el rol admin en el perfil correspondiente.
+
+## Seguridad
+
+Las rutas protegidas de React controlan qué pantallas muestra la aplicación, pero no reemplazan las reglas de seguridad de Firestore. Configurá las reglas para permitir las lecturas necesarias y limitar las escrituras a las operaciones y usuarios autorizados. Verificá las reglas del proyecto Firebase antes de publicar.
+
+Las variables con prefijo `VITE_` se incluyen en el código del navegador. No coloques contraseñas, claves privadas ni credenciales de Firebase Admin en ellas. La clave de ImgBB también se usa desde el navegador y no debe considerarse un secreto. Los archivos `.env.development` y `.env.production` están excluidos del repositorio mediante `.gitignore`.
+
+## Preparación para el despliegue
+
+1. Ejecutá `npm run lint` y corregí los errores informados.
+2. Ejecutá `npm run build` y confirmá que se genere `dist/`.
+3. Revisá la compilación con `npm run preview`.
+4. Configurá las variables de entorno de producción en el proveedor de hosting.
+5. En Firebase Authentication, agregá el dominio publicado a los dominios autorizados.
+6. Revisá el sitio en pantallas pequeñas, tablet y escritorio, y probá las rutas principales.
+7. Confirmá que las reglas de Firestore permitan las operaciones necesarias sin habilitar escrituras públicas.
+8. Verificá que las rutas internas sigan funcionando al recargar la página desde el hosting.
+
+## Compatibilidad antes de entregar
+
+Revisá la aplicación en navegadores actuales como Chrome, Firefox y Edge. En cada uno, comprobá la navegación, el catálogo, el detalle, el carrito, el inicio de sesión y las pantallas administrativas con la cuenta correspondiente.
