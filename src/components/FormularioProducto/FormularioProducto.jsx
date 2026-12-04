@@ -9,14 +9,16 @@ export function FormularioProducto({
   loading,
   stockTotal,
   manejarBlurPrecio,
-  imagenKey
+  imagenKey,
+  modoEdicion,
+  imagenVistaPrevia,
+  onCancelarEdicion,
 }) {
-
   return (
     <form className={styles.formStyle} onSubmit={manejarEnvio}>
       <header className={styles.header}>
         <span className={styles.eyebrow}>Catálogo</span>
-        <h2>Agregar producto</h2>
+        <h2>{modoEdicion ? "Editar producto" : "Agregar producto"}</h2>
         <p>Completá los datos para sumar una prenda al showroom.</p>
       </header>
 
@@ -121,9 +123,31 @@ export function FormularioProducto({
           name="Imagen"
           accept="image/*"
           onChange={manejarCambioImagen}
-          required
+          required={!modoEdicion && !datosForm.imagen.trim()}
         />
       </div>
+
+      <div className={styles.field}>
+        <label htmlFor="imagen-url">URL o ruta local de la imagen</label>
+        <input
+          id="imagen-url"
+          name="imagen"
+          type="text"
+          value={datosForm.imagen}
+          onChange={manejarCambio}
+          placeholder="https://... o /images/producto.webp"
+        />
+      </div>
+
+      {imagenVistaPrevia && (
+        <div className={styles.imagePreview}>
+          <span>Vista previa</span>
+          <img
+            src={imagenVistaPrevia}
+            alt="Vista previa de la imagen del producto"
+          />
+        </div>
+      )}
 
       <label className={styles.featured} htmlFor="destacado">
         <input
@@ -136,8 +160,22 @@ export function FormularioProducto({
         <span>Marcar como producto destacado</span>
       </label>
 
+      {modoEdicion && (
+        <button
+          className={styles.cancelButton}
+          type="button"
+          onClick={onCancelarEdicion}
+        >
+          Cancelar edición
+        </button>
+      )}
+
       <button className={styles.submitButton} type="submit" disabled={loading}>
-        {loading ? "Guardando…" : "Guardar producto"}
+        {loading
+          ? "Guardando…"
+          : modoEdicion
+            ? "Guardar cambios"
+            : "Guardar producto"}{" "}
       </button>
     </form>
   );

@@ -3,27 +3,42 @@ import { useState } from "react";
 import { FormularioProducto } from "../FormularioProducto/FormularioProducto";
 import { convertirPrecio } from "../../utils/convertirPrecio";
 import { subirImagen } from "../../services/imageService";
-import { crearProductoConsecutivo } from "../../services/productService";
+import {
+  actualizarProducto,
+  crearProductoConsecutivo,
+} from "../../services/productService";
 
 // Función para crear un producto en Firestore
-export function FormularioContainer() {
-  const [datosForm, setDatosForm] = useState({
-    nombre: "",
-    precio: "",
-    categoria: "",
-    descripcion: "",
-    destacado: false,
-    talles: [
-      { talle: "S", cantidad: 0 },
-      { talle: "M", cantidad: 0 },
-      { talle: "L", cantidad: 0 },
-      { talle: "XL", cantidad: 0 },
-    ],
-    //urlImagen: "",
-  });
+export default function FormularioContainer({
+  productoAEditar = null,
+  onProductoGuardado,
+  onCancelarEdicion,
+}) {
+  const [datosForm, setDatosForm] = useState(() => ({
+    nombre: productoAEditar?.nombre ?? "",
+    precio: productoAEditar ? String(productoAEditar.precio ?? "") : "",
+    categoria: String(productoAEditar?.categoria ?? "")
+      .trim()
+      .toLowerCase(),
+    descripcion: productoAEditar?.descripcion ?? "",
+    imagen: productoAEditar?.imagen ?? "",
+    destacado: productoAEditar?.destacado ?? false,
+    talles: productoAEditar
+      ? (productoAEditar.talles ?? []).map((item) => ({
+          talle: item.talle,
+          cantidad: item.cantidad,
+        }))
+      : [
+          { talle: "S", cantidad: 0 },
+          { talle: "M", cantidad: 0 },
+          { talle: "L", cantidad: 0 },
+          { talle: "XL", cantidad: 0 },
+        ],
+  }));
 
   // 1. Nuevo estado para el archivo de imagen
   const [imagenFile, setImagenFile] = useState(null);
+  const [vistaPreviaArchivo, setVistaPreviaArchivo] = useState("");
   const [loading, setLoading] = useState(false);
   const [imagenKey, setImagenKey] = useState(0);
 
@@ -72,8 +87,17 @@ export function FormularioContainer() {
 
   // 2. Nueva función para manejar el cambio del input de archivo "file"
   const manejarCambioImagen = (evento) => {
-    const file = evento.target.files[0];
+    const file = evento.target.files?.[0] ?? null;
     setImagenFile(file);
+
+    if (!file) {
+      setVistaPreviaArchivo("");
+      return;
+    }
+
+    const lector = new FileReader();
+    lector.onload = () => setVistaPreviaArchivo(lector.result);
+    lector.readAsDataURL(file);
   };
 
   // Enviar los datos del formulario a la API
@@ -110,12 +134,12 @@ export function FormularioContainer() {
     }
 
     // Validamos que el usuario haya seleccionado un archivo de imagen
-    if (!imagenFile) {
-      alert("Por favor, selecciona un archivo de imagen.");
+    if (!imagenFile && !datosForm.imagen.trim() && !productoAEditar?.imagen) {
+      alert("Seleccioná un archivo o ingresá la URL de una imagen.");
       return;
     }
 
-    if (!imagenFile.type.startsWith("image/")) {
+    if (imagenFile && !imagenFile.type.startsWith("image/")) {
       alert("El archivo seleccionado debe ser una imagen.");
       return;
     }
@@ -124,7 +148,22 @@ export function FormularioContainer() {
     //await new Promise((resolve) => setTimeout(resolve, 3000)); //
 
     try {
-      const urlImagen = await subirImagen(imagenFile);
+      const urlImagen = imagenFile
+        ? await subirImagen(imagenFile)
+        : datosForm.imagen.trim() || productoAEditar?.imagen;
+
+      const imagenCargada = await new Promise((resolver) => {
+        const imagen = new Image();
+
+        imagen.onload = () => resolver(imagen.naturalWidth > 0);
+        imagen.onerror = () => resolver(false);
+        imagen.src = urlImagen;
+      });
+
+      if (!imagenCargada) {
+        alert("No se pudo cargar la imagen. Revisá la URL o la ruta.");
+        return;
+      }
 
       const productoCompleto = {
         nombre,
@@ -139,15 +178,34 @@ export function FormularioContainer() {
         })),
       };
 
-      const nuevoId = await crearProductoConsecutivo(productoCompleto);
+      let productoGuardado;
 
-      console.log("Producto creado correctamente. ID:", nuevoId);
-      alert(`Producto creado correctamente con ID: ${nuevoId}`);
+      if (productoAEditar) {
+        await actualizarProducto(productoAEditar.id, productoCompleto);
+
+        productoGuardado = {
+          ...productoCompleto,
+          id: productoAEditar.id,
+        };
+
+        alert("Producto actualizado correctamente.");
+      } else {
+        const nuevoId = await crearProductoConsecutivo(productoCompleto);
+
+        productoGuardado = {
+          ...productoCompleto,
+          id: Number(nuevoId),
+        };
+
+        alert(`Producto creado correctamente con ID: ${nuevoId}`);
+      }
+
       setDatosForm({
         nombre: "",
         precio: "",
         categoria: "",
         descripcion: "",
+        imagen: "",
         destacado: false,
         talles: [
           { talle: "S", cantidad: 0 },
@@ -158,7 +216,9 @@ export function FormularioContainer() {
       });
 
       setImagenFile(null);
+      setVistaPreviaArchivo("");
       setImagenKey((anterior) => anterior + 1);
+      onProductoGuardado?.(productoGuardado);
     } catch (error) {
       console.error("Error al preparar el producto:", error);
       alert(error.message);
@@ -178,6 +238,9 @@ export function FormularioContainer() {
       stockTotal={stockTotal}
       manejarBlurPrecio={manejarBlurPrecio}
       imagenKey={imagenKey}
+      imagenVistaPrevia={imagenFile ? vistaPreviaArchivo : datosForm.imagen}
+      modoEdicion={Boolean(productoAEditar)}
+      onCancelarEdicion={onCancelarEdicion}
     />
   );
 }
