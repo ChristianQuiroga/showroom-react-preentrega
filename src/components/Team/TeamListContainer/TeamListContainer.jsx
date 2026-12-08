@@ -2,9 +2,8 @@ import { useEffect, useState } from "react";
 import TeamList from "../TeamList/TeamList";
 
 import styles from "./TeamListContainer.module.css";
-
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../../../firebase/config";
+import { obtenerEquipo } from "../../../services/teamService";
+import { Helmet } from "react-helmet-async";
 
 function TeamListContainer() {
   const [team, setTeam] = useState([]);
@@ -14,13 +13,7 @@ function TeamListContainer() {
   useEffect(() => {
     const cargarTeam = async () => {
       try {
-        const equipoRef = collection(db, "equipo");
-        const snapshot = await getDocs(equipoRef);
-        const datos = snapshot.docs.map((doc) => ({
-          ...doc.data(),
-          id: Number(doc.id),
-        }));
-
+        const datos = await obtenerEquipo();
         setTeam(datos);
       } catch (error) {
         setError(error.message);
@@ -41,6 +34,14 @@ function TeamListContainer() {
 
   return (
     <div className={styles.container}>
+      <Helmet>
+        <title>Nuestro equipo | Casa Cuero</title>
+        <meta
+          name="description"
+          content="Conocé al equipo de Casa Cuero y a las personas detrás de nuestras prendas."
+        />
+      </Helmet>
+
       <TeamList teams={team} mensaje={"Nuestro Equipo"} />
     </div>
   );

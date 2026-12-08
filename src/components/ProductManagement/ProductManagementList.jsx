@@ -1,62 +1,81 @@
 import { formatearPrecio } from "../../utils/formatearPrecio";
+import styles from "./ProductManagementList.module.css";
 
 export default function ProductManagementList({
   productos,
   onEditar,
   onEliminar,
+  accionesDeshabilitadas = false,
 }) {
-  if (productos.length === 0) {
-    return <p>Todavía no hay productos para gestionar.</p>;
-  }
-
   return (
-    <section>
-      <h2>Gestión de productos</h2>
+    <section className={styles.section} aria-labelledby="gestion-productos">
+      <h2 className={styles.title} id="gestion-productos">
+        Gestión de productos
+      </h2>
 
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Producto</th>
-            <th scope="col">Precio</th>
-            <th scope="col">Stock total</th>
-            <th scope="col">Acciones</th>
-          </tr>
-        </thead>
+      {productos.length === 0 ? (
+        <p className={styles.emptyMessage}>
+          Todavía no hay productos para gestionar.
+        </p>
+      ) : (
+        <>
+          <div className={styles.header} aria-hidden="true">
+            <span>Producto</span>
+            <span>Precio</span>
+            <span>Stock total</span>
+            <span>Acciones</span>
+          </div>
 
-        <tbody>
-          {productos.map((producto) => {
-            const stockTotal = (producto.talles ?? []).reduce(
-              (total, item) => total + Number(item.cantidad || 0),
-              0,
-            );
+          <ul className={styles.list}>
+            {productos.map((producto) => {
+              const stockTotal = (producto.talles ?? []).reduce(
+                (total, item) => total + Number(item.cantidad || 0),
+                0,
+              );
 
-            return (
-              <tr key={producto.id}>
-                <td>{producto.nombre}</td>
-                <td>{formatearPrecio(producto.precio)}</td>
-                <td>{stockTotal}</td>
-                <td>
-                  <button
-                    type="button"
-                    onClick={() => onEditar(producto)}
-                    aria-label={`Editar ${producto.nombre}`}
-                  >
-                    Editar
-                  </button>
+              return (
+                <li className={styles.listItem} key={producto.id}>
+                  <article className={styles.row}>
+                    <h3 className={styles.productName}>{producto.nombre}</h3>
 
-                  <button
-                    type="button"
-                    onClick={() => onEliminar(producto.id)}
-                    aria-label={`Eliminar ${producto.nombre}`}
-                  >
-                    Eliminar
-                  </button>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+                    <p className={styles.price}>
+                      <span className={styles.fieldLabel}>Precio</span>
+                      {formatearPrecio(producto.precio)}
+                    </p>
+
+                    <p className={styles.stock}>
+                      <span className={styles.fieldLabel}>Stock total</span>
+                      {stockTotal}
+                    </p>
+
+                    <div className={styles.actions}>
+                      <button
+                        className={styles.editButton}
+                        type="button"
+                        onClick={() => onEditar(producto)}
+                        disabled={accionesDeshabilitadas}
+                        aria-label={`Editar ${producto.nombre}`}
+                      >
+                        Editar
+                      </button>
+
+                      <button
+                        className={styles.deleteButton}
+                        type="button"
+                        onClick={() => onEliminar(producto.id)}
+                        disabled={accionesDeshabilitadas}
+                        aria-label={`Eliminar ${producto.nombre}`}
+                      >
+                        Eliminar
+                      </button>
+                    </div>
+                  </article>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
     </section>
   );
 }

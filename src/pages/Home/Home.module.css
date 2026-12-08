@@ -1,4 +1,3 @@
-
 .home {
   width: 100%;
 }
@@ -45,12 +44,12 @@
   background-color: #68283e;
 }
 
-.destacados {
+.ofertas {
   padding: 1rem 1rem 2rem;
   text-align: center;
 }
 
-.destacados h2 {
+.ofertas h2 {
   margin-bottom: 2rem;
   font-size: clamp(1.6rem, 3vw, 2rem);
   color: #20303b;

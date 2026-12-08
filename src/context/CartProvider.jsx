@@ -1,8 +1,21 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CartContext } from "./CartContext";
+import { useAuth } from "./useAuth";
 
 export function CartProvider({ children }) {
   const [carrito, setCarrito] = useState([]);
+  const { user } = useAuth();
+  const usuarioAnterior = useRef(user?.uid ?? null);
+
+  useEffect(() => {
+    const usuarioActual = user?.uid ?? null;
+
+    if (usuarioAnterior.current && usuarioAnterior.current !== usuarioActual) {
+      setCarrito([]);
+    }
+
+    usuarioAnterior.current = usuarioActual;
+  }, [user?.uid]);
 
   // funcion agregar a carrito
   const addToCart = (producto, talle, cantidad, stockTalle) => {

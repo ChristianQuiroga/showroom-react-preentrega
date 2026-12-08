@@ -1,5 +1,10 @@
 .footer {
-  background: linear-gradient(110deg, var(--color-brand-deep), var(--color-brand) 58%, #612337);
+  background: linear-gradient(
+    110deg,
+    var(--color-brand-deep),
+    var(--color-brand) 58%,
+    #612337
+  );
   color: var(--color-surface);
   text-align: center;
   padding: clamp(2rem, 5vw, 3.25rem) clamp(1rem, 4vw, 2.5rem) 1.25rem;
@@ -36,6 +41,7 @@
 }
 
 .company address p {
+  align-items: center;
   display: flex;
   flex: 1 1 230px;
   flex-direction: column;
@@ -62,6 +68,9 @@
 }
 
 .company a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   width: fit-content;
   margin: 0 auto;
   color: var(--color-surface);
@@ -100,4 +109,10 @@
     flex: auto;
     max-width: none;
   }
+}
+
+.contactIcon {
+  color: var(--color-accent);
+  font-size: 1.2rem;
+  flex-shrink: 0;
 }

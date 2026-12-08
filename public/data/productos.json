@@ -18,7 +18,7 @@
         "cantidad": 2
       }
     ],
-    "destacado": true,
+    "oferta": true,
     "descripcion": "Un conjunto de cuero negro para mujer, de estilo elegante y moderno, ideal para crear un look coordinado y versátil.",
     "categoria": "Conjuntos"
   },
@@ -45,7 +45,7 @@
         "cantidad": 1
       }
     ],
-    "destacado": false,
+    "oferta": false,
     "descripcion": "Campera de cuero negra para hombre, con un diseño clásico que aporta abrigo y un estilo atemporal para distintas ocasiones.",
     "categoria": "Camperas"
   },
@@ -68,7 +68,7 @@
         "cantidad": 1
       }
     ],
-    "destacado": true,
+    "oferta": true,
     "descripcion": "Top de cuero marrón combinado con pantalón beige, una propuesta de tonos cálidos que equilibra textura y comodidad.",
     "categoria": "Tops"
   },
@@ -91,7 +91,7 @@
         "cantidad": 2
       }
     ],
-    "destacado": false,
+    "oferta": false,
     "descripcion": "Conjunto de cuero marrón para mujer, pensado para lucir un estilo uniforme, sofisticado y fácil de combinar.",
     "categoria": "Conjuntos"
   },
@@ -114,7 +114,7 @@
         "cantidad": 1
       }
     ],
-    "destacado": true,
+    "oferta": true,
     "descripcion": "Conjunto de cuero marrón para mujer, fotografiado de frente para apreciar mejor sus detalles y el calce de sus prendas.",
     "categoria": "Conjuntos"
   },
@@ -141,7 +141,7 @@
         "cantidad": 1
       }
     ],
-    "destacado": false,
+    "oferta": false,
     "descripcion": "Blazer y pantalón de cuero negro que forman un conjunto de líneas elegantes, ideal para un look audaz y refinado.",
     "categoria": "Conjuntos"
   },
@@ -164,7 +164,7 @@
         "cantidad": 2
       }
     ],
-    "destacado": false,
+    "oferta": false,
     "descripcion": "Top de cuero negro combinado con falda azul, una mezcla de colores y texturas que crea un conjunto moderno y original.",
     "categoria": "Tops"
   },
@@ -191,7 +191,7 @@
         "cantidad": 2
       }
     ],
-    "destacado": true,
+    "oferta": true,
     "descripcion": "Campera biker de cuero negra con inspiración motociclista, perfecta para sumar un toque urbano y distintivo al vestuario.",
     "categoria": "Camperas"
   }

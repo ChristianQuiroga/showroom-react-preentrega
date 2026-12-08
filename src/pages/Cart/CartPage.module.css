@@ -28,11 +28,17 @@
   background: var(--color-surface);
   box-shadow: var(--shadow);
   text-align: left;
-  transition: border-color 160ms ease, box-shadow 160ms ease;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .cartItem:hover {
-  border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-border));
+  border-color: color-mix(
+    in srgb,
+    var(--color-accent) 55%,
+    var(--color-border)
+  );
   box-shadow: 0 12px 25px -16px rgba(32, 55, 67, 0.3);
 }
 
@@ -86,7 +92,9 @@
   color: var(--color-brand);
   font-size: 1rem;
   font-weight: 700;
-  transition: background-color 140ms ease, border-color 140ms ease;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
 }
 
 .quantityButton:hover:not(:disabled) {
@@ -132,13 +140,16 @@
   min-height: 2.4rem;
   margin-top: 0.15rem;
   padding: 0.45rem 0.8rem;
-  border: 1px solid color-mix(in srgb, var(--color-brand) 35%, var(--color-border));
+  border: 1px solid
+    color-mix(in srgb, var(--color-brand) 35%, var(--color-border));
   border-radius: 8px;
   background: transparent;
   color: var(--color-brand);
   font-size: 0.84rem;
   font-weight: 650;
-  transition: background-color 140ms ease, color 140ms ease;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
 }
 
 .removeButton:hover {
@@ -153,7 +164,8 @@
   gap: 1rem;
   margin-top: 1.5rem;
   padding: 1.25rem 1.5rem;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 35%, var(--color-border));
+  border: 1px solid
+    color-mix(in srgb, var(--color-accent) 35%, var(--color-border));
   border-radius: 14px;
   background: var(--color-accent-soft);
 }
@@ -260,4 +272,146 @@
   .clearButton {
     transition: none;
   }
+}
+
+.couponForm {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.couponForm label {
+  color: var(--color-brand);
+  font-weight: 600;
+}
+
+.couponControls {
+  display: flex;
+  width: min(100%, 28rem);
+  gap: 0.5rem;
+}
+
+.couponControls input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.couponControls input:focus {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.couponControls button {
+  min-height: 2.75rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--color-brand);
+  border-radius: 8px;
+  background: var(--color-brand);
+  color: var(--color-surface);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.couponControls button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.couponMessage {
+  margin: 0;
+  color: #526273;
+  text-align: center;
+}
+
+.cartSummary > div {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.cartSummary > div p,
+.cartSummary > div h3 {
+  margin: 0;
+}
+
+.cartSummary > div h3 {
+  margin-top: 0.35rem;
+  color: var(--color-brand);
+  font-size: 1.25rem;
+}
+
+@media (max-width: 600px) {
+  .couponControls {
+    flex-direction: column;
+  }
+
+  .couponControls button {
+    width: 100%;
+  }
+
+  .cartSummary {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
+.summaryActions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.confirmButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--color-brand);
+  border-radius: 8px;
+  background: var(--color-brand);
+  color: var(--color-surface);
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 160ms ease;
+}
+
+.confirmButton:hover {
+  filter: brightness(0.9);
+}
+
+.confirmButton:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .summaryActions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .summaryActions button {
+    width: 100%;
+  }
+}
+
+.cartSummary > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.cartSummary > div:first-child p,
+.cartSummary > div:first-child h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  text-align: left;
 }
