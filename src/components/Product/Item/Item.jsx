@@ -26,7 +26,7 @@ function Item({
 }) {
   const [cantidad, setCantidad] = useState(0);
   const [esFavorito, setEsFavorito] = useState(false);
-  const { addToCart } = useCart();
+  const { addToCart, mostrarAvisoCarrito } = useCart();
 
   const incrementar = () => {
     if (talleSeleccionado && cantidad < stockTalle) {
@@ -42,14 +42,18 @@ function Item({
 
   const agregarAlCarrito = () => {
     if (!talleSeleccionado) {
-      alert("Por favor, selecciona un talle antes de agregar al carrito.");
+      mostrarAvisoCarrito({
+        type: "error",
+        message: "Seleccioná un talle antes de agregar al carrito.",
+      });
       return;
     }
 
     if (cantidad === 0) {
-      alert(
-        "Por favor, selecciona una cantidad mayor a 0 antes de agregar al carrito.",
-      );
+      mostrarAvisoCarrito({
+        type: "error",
+        message: "Seleccioná una cantidad mayor a 0 antes de agregar al carrito.",
+      });
       return;
     }
 
@@ -64,7 +68,12 @@ function Item({
       setCantidad(0);
     }
 
-    alert(resultado.mensaje);
+    mostrarAvisoCarrito({
+      type: resultado.ok ? "success" : "error",
+      message: resultado.ok
+        ? `${nombre} se agregó al carrito.`
+        : resultado.mensaje,
+    });
   };
 
   const marcarComoFavorito = () => {
@@ -138,12 +147,6 @@ function Item({
           +
         </button>
       </div>
-
-      {talleSeleccionado && cantidad === 0 && (
-        <p className={styles.validationMessage}>
-          Seleccioná una cantidad para agregar al carrito.
-        </p>
-      )}
 
       <button
         onClick={agregarAlCarrito}

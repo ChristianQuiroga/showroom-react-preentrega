@@ -36,12 +36,14 @@ export default function FormularioContainer({
   const [vistaPreviaArchivo, setVistaPreviaArchivo] = useState("");
   const [estadoCarga, setEstadoCarga] = useState("");
   const [errorOperacion, setErrorOperacion] = useState("");
+  const [mensajeExito, setMensajeExito] = useState("");
   const [imagenKey, setImagenKey] = useState(0);
 
   // Manejar cambios en los inputs del formulario
   const manejarCambio = (evento) => {
     const { name, value, type, checked } = evento.target;
     setErrorOperacion("");
+    setMensajeExito("");
     setDatosForm((anteriores) => ({
       ...anteriores,
       [name]: type === "checkbox" ? checked : value,
@@ -50,6 +52,8 @@ export default function FormularioContainer({
 
   // Actualizar la cantidad de talles en el estado del formulario
   const manejarCambioTalle = (talle, valor) => {
+    setErrorOperacion("");
+    setMensajeExito("");
     setDatosForm((anteriores) => ({
       ...anteriores,
       talles: anteriores.talles.map((item) =>
@@ -86,6 +90,7 @@ export default function FormularioContainer({
   const manejarCambioImagen = (evento) => {
     const file = evento.target.files?.[0] ?? null;
     setErrorOperacion("");
+    setMensajeExito("");
     setImagenFile(file);
 
     if (!file) {
@@ -102,6 +107,7 @@ export default function FormularioContainer({
   const manejarEnvio = async (evento) => {
     evento.preventDefault();
     setErrorOperacion("");
+    setMensajeExito("");
 
     // Validamos los datos del formulario antes de enviarlos
     const nombre = datosForm.nombre.trim();
@@ -117,29 +123,29 @@ export default function FormularioContainer({
     });
 
     if (!tallesValidos) {
-      alert("Ingresá cantidades enteras, iguales o mayores a cero.");
+      setErrorOperacion("Ingresá cantidades enteras, iguales o mayores a cero.");
       return;
     }
 
     // Validaciones
     if (nombre.length < 3) {
-      alert("El nombre debe tener al menos 3 caracteres.");
+      setErrorOperacion("El nombre debe tener al menos 3 caracteres.");
       return;
     }
 
     if (!Number.isFinite(precio) || precio <= 0) {
-      alert("Ingresá un precio válido mayor a 0.");
+      setErrorOperacion("Ingresá un precio válido mayor a 0.");
       return;
     }
 
     // Validamos que el usuario haya seleccionado un archivo de imagen
     if (!imagenFile && !datosForm.imagen.trim() && !productoAEditar?.imagen) {
-      alert("Seleccioná un archivo o ingresá la URL de una imagen.");
+      setErrorOperacion("Seleccioná un archivo o ingresá la URL de una imagen.");
       return;
     }
 
     if (imagenFile && !imagenFile.type.startsWith("image/")) {
-      alert("El archivo seleccionado debe ser una imagen.");
+      setErrorOperacion("El archivo seleccionado debe ser una imagen.");
       return;
     }
 
@@ -184,6 +190,7 @@ export default function FormularioContainer({
       };
 
       let productoGuardado;
+      let nuevoId;
 
       if (productoAEditar) {
         await actualizarProducto(productoAEditar.id, productoCompleto);
@@ -193,17 +200,21 @@ export default function FormularioContainer({
           id: productoAEditar.id,
         };
 
-        alert("Producto actualizado correctamente.");
       } else {
-        const nuevoId = await crearProductoConsecutivo(productoCompleto);
+        nuevoId = await crearProductoConsecutivo(productoCompleto);
 
         productoGuardado = {
           ...productoCompleto,
           id: Number(nuevoId),
         };
 
-        alert(`Producto creado correctamente con ID: ${nuevoId}`);
       }
+
+      setMensajeExito(
+        productoAEditar
+          ? "Producto actualizado correctamente."
+          : `Producto creado correctamente con ID: ${nuevoId}.`,
+      );
 
       setDatosForm({
         nombre: "",
@@ -243,6 +254,7 @@ export default function FormularioContainer({
       manejarCambioImagen={manejarCambioImagen}
       estadoCarga={estadoCarga}
       errorOperacion={errorOperacion}
+      mensajeExito={mensajeExito}
       stockTotal={stockTotal}
       manejarBlurPrecio={manejarBlurPrecio}
       imagenKey={imagenKey}

@@ -80,6 +80,25 @@
   font-size: 0.9rem;
 }
 
+.successMessage {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #92c7a1;
+  border-radius: 8px;
+  background: #edf8f0;
+  color: #245b35;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.successMessage svg {
+  flex: 0 0 auto;
+  margin-top: 0.2rem;
+}
+
 .field > label {
   color: var(--color-text);
   font-size: 0.86rem;

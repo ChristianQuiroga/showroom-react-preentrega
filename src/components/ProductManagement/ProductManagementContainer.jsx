@@ -5,13 +5,20 @@ import {
 } from "../../services/productService";
 import ProductManagementList from "./ProductManagementList";
 import FormularioContainer from "../FormularioContainer/FormularioContainer";
+import ConfirmationModal from "../ConfirmationModal/ConfirmationModal";
+import styles from "./ProductManagementList.module.css";
+import { useCart } from "../../context/useCart";
 
 export function ProductManagementContainer() {
+  const { removeProductFromCart } = useCart();
   const [productos, setProductos] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [errorCarga, setErrorCarga] = useState("");
   const [errorAccion, setErrorAccion] = useState("");
+  const [mensajeExito, setMensajeExito] = useState("");
   const [productoAEditar, setProductoAEditar] = useState(null);
+  const [productoAEliminar, setProductoAEliminar] = useState(null);
+  const [eliminandoProducto, setEliminandoProducto] = useState(false);
   const formularioRef = useRef(null);
 
   useEffect(() => {
@@ -40,6 +47,9 @@ export function ProductManagementContainer() {
   }, [productoAEditar]);
 
   const manejarProductoGuardado = (productoGuardado) => {
+    setMensajeExito(
+      `El producto “${productoGuardado.nombre}” se actualizó correctamente.`,
+    );
     setProductos((anteriores) => {
       const yaExiste = anteriores.some(
         (producto) => producto.id === productoGuardado.id,
@@ -61,27 +71,33 @@ export function ProductManagementContainer() {
     setProductoAEditar(null);
   };
 
-  const manejarEliminar = async (id) => {
-    const confirmar = window.confirm(
-      "¿Seguro que querés eliminar este producto?",
-    );
-
-    if (!confirmar) return;
-
+  const manejarEliminar = (producto) => {
     setErrorAccion("");
+    setMensajeExito("");
+    setProductoAEliminar(producto);
+  };
+
+  const confirmarEliminacion = async () => {
+    if (!productoAEliminar) return;
 
     try {
-      await eliminarProducto(id);
-      if (productoAEditar?.id === id) {
+      setEliminandoProducto(true);
+      await eliminarProducto(productoAEliminar.id);
+      removeProductFromCart(productoAEliminar.id);
+      if (productoAEditar?.id === productoAEliminar.id) {
         setProductoAEditar(null);
       }
 
       setProductos((anteriores) =>
-        anteriores.filter((producto) => producto.id !== id),
+        anteriores.filter((producto) => producto.id !== productoAEliminar.id),
       );
+      setProductoAEliminar(null);
     } catch (error) {
       console.error("Error al eliminar producto:", error);
       setErrorAccion("No se pudo eliminar el producto.");
+      setProductoAEliminar(null);
+    } finally {
+      setEliminandoProducto(false);
     }
   };
 
@@ -96,6 +112,11 @@ export function ProductManagementContainer() {
   return (
     <main>
       {errorAccion && <p role="alert">{errorAccion}</p>}
+      {mensajeExito && (
+        <p className={styles.successMessage} role="status" aria-live="polite">
+          {mensajeExito}
+        </p>
+      )}
 
       {productoAEditar && (
         <div ref={formularioRef}>
@@ -113,6 +134,18 @@ export function ProductManagementContainer() {
         onEditar={setProductoAEditar}
         onEliminar={manejarEliminar}
         accionesDeshabilitadas={Boolean(productoAEditar)}
+      />
+      <ConfirmationModal
+        isOpen={Boolean(productoAEliminar)}
+        title="¿Eliminar producto?"
+        description={
+          productoAEliminar
+            ? `Se eliminará “${productoAEliminar.nombre}” del catálogo. Esta acción no se puede deshacer.`
+            : "Esta acción no se puede deshacer."
+        }
+        isConfirming={eliminandoProducto}
+        onConfirm={confirmarEliminacion}
+        onCancel={() => setProductoAEliminar(null)}
       />
     </main>
   );

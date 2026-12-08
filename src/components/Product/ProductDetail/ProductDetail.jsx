@@ -14,7 +14,7 @@ function ProductDetail() {
   const [talleSeleccionado, setTalleSeleccionado] = useState(null);
   const [cantidad, setCantidad] = useState(1);
 
-  const { addToCart } = useCart();
+  const { addToCart, mostrarAvisoCarrito } = useCart();
 
   useEffect(() => {
     let activo = true;
@@ -87,7 +87,12 @@ function ProductDetail() {
       stockTalle,
     );
 
-    alert(resultado.mensaje);
+    mostrarAvisoCarrito({
+      type: resultado.ok ? "success" : "error",
+      message: resultado.ok
+        ? `${producto.nombre} se agregó al carrito.`
+        : resultado.mensaje,
+    });
   };
 
   return (

@@ -139,9 +139,3 @@
   cursor: not-allowed;
 }
 
-.validationMessage {
-  color: #8b2635;
-  font-size: 0.85rem;
-  margin: 0.5rem 0;
-  text-align: center;
-}

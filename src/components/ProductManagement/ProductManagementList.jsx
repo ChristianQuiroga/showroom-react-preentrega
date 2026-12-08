@@ -62,7 +62,7 @@ export default function ProductManagementList({
                       <button
                         className={styles.deleteButton}
                         type="button"
-                        onClick={() => onEliminar(producto.id)}
+                        onClick={() => onEliminar(producto)}
                         disabled={accionesDeshabilitadas}
                         aria-label={`Eliminar ${producto.nombre}`}
                       >
