@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CartContext } from "./CartContext";
 import { useAuth } from "./useAuth";
+import CartFeedbackToast from "../components/Toast/CartFeedbackToast";
 
 export function CartProvider({ children }) {
   const [carrito, setCarrito] = useState([]);
+  const [avisoCarrito, setAvisoCarrito] = useState(null);
   const { user } = useAuth();
   const usuarioAnterior = useRef(user?.uid ?? null);
 
@@ -61,10 +63,24 @@ export function CartProvider({ children }) {
     );
   };
 
+  const removeProductFromCart = (id) => {
+    setCarrito((carritoActual) =>
+      carritoActual.filter((item) => String(item.id) !== String(id)),
+    );
+  };
+
   // función limpiar carrito
   const clearCart = () => {
     setCarrito([]);
   };
+
+  const mostrarAvisoCarrito = useCallback((aviso) => {
+    setAvisoCarrito(aviso);
+  }, []);
+
+  const cerrarAvisoCarrito = useCallback(() => {
+    setAvisoCarrito(null);
+  }, []);
 
   // función que suma las unidades de todos los productos. usa reduce() método de arrays que permite reccorrer todos sus elementos y obtner un único resultad. Ese resultado puede ser una suma, una resta, un prometio, un objeto, etc.
   const getCartQuantity = () => {
@@ -106,13 +122,22 @@ export function CartProvider({ children }) {
         carrito,
         addToCart,
         removeFromCart,
+        removeProductFromCart,
         clearCart,
+        mostrarAvisoCarrito,
         getCartQuantity,
         getCartTotal,
         updateQuantity,
       }}
     >
       {children}
+      {avisoCarrito && (
+        <CartFeedbackToast
+          type={avisoCarrito.type}
+          message={avisoCarrito.message}
+          onDismiss={cerrarAvisoCarrito}
+        />
+      )}
     </CartContext.Provider>
   );
 }

@@ -5,6 +5,7 @@ import {
   createCoupon,
   deleteCoupon,
 } from "../../services/couponService";
+import ConfirmationModal from "../ConfirmationModal/ConfirmationModal";
 
 export function CouponManagement() {
   const [coupons, setCoupons] = useState([]);
@@ -13,6 +14,10 @@ export function CouponManagement() {
   const [code, setCode] = useState("");
   const [percentage, setPercentage] = useState("");
   const [saving, setSaving] = useState(false);
+  const [couponToDelete, setCouponToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteMessage, setDeleteMessage] = useState("");
+  const [deleteError, setDeleteError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -85,22 +90,27 @@ export function CouponManagement() {
     }
   };
 
-  const handleDelete = async (id) => {
-    const confirmed = window.confirm(
-      "¿Estás seguro de que querés eliminar este cupón?",
-    );
-
-    if (!confirmed) return;
+  const confirmDelete = async () => {
+    if (!couponToDelete) return;
 
     try {
-      await deleteCoupon(id);
+      setDeleting(true);
+      setDeleteMessage("");
+      setDeleteError("");
+      await deleteCoupon(couponToDelete.id);
 
-      setCoupons((previous) => previous.filter((coupon) => coupon.id !== id));
+      setCoupons((previous) =>
+        previous.filter((coupon) => coupon.id !== couponToDelete.id),
+      );
 
-      alert("Cupón eliminado correctamente.");
+      setDeleteMessage(`Cupón ${couponToDelete.codigo} eliminado.`);
+      setCouponToDelete(null);
     } catch (error) {
       console.error("Error al eliminar cupón:", error);
-      alert("No se pudo eliminar el cupón.");
+      setDeleteError("No se pudo eliminar el cupón. Intentá nuevamente.");
+      setCouponToDelete(null);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -144,6 +154,9 @@ export function CouponManagement() {
 
       <h3 className={styles.title}>Cupones registrados</h3>
 
+      {deleteMessage && <p role="status">{deleteMessage}</p>}
+      {deleteError && <p role="alert">{deleteError}</p>}
+
       {loading && <p>Cargando cupones...</p>}
       {error && <p role="alert">{error}</p>}
 
@@ -162,7 +175,12 @@ export function CouponManagement() {
               <button
                 className={styles.deleteButton}
                 type="button"
-                onClick={() => handleDelete(coupon.id)}
+                onClick={() => {
+                  setError("");
+                  setDeleteMessage("");
+                  setDeleteError("");
+                  setCouponToDelete(coupon);
+                }}
               >
                 Eliminar
               </button>
@@ -170,7 +188,18 @@ export function CouponManagement() {
           ))}
         </ul>
       )}
-      
+      <ConfirmationModal
+        isOpen={Boolean(couponToDelete)}
+        title="¿Eliminar cupón?"
+        description={
+          couponToDelete
+            ? `Se eliminará el cupón ${couponToDelete.codigo}. Esta acción no se puede deshacer.`
+            : "Esta acción no se puede deshacer."
+        }
+        isConfirming={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setCouponToDelete(null)}
+      />
     </section>
   );
 }

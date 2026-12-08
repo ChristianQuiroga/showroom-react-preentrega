@@ -105,6 +105,17 @@
   text-align: center;
 }
 
+.successMessage {
+  width: min(100% - 2rem, 70rem);
+  margin: 1rem auto;
+  padding: 0.75rem 1rem;
+  border: 1px solid #92c7a1;
+  border-radius: 8px;
+  background: #edf8f0;
+  color: #245b35;
+  text-align: left;
+}
+
 @media (max-width: 680px) {
   .section {
     width: min(100% - 1.25rem, 38rem);

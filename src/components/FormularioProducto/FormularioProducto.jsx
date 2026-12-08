@@ -1,4 +1,5 @@
 import styles from "./Formulario.module.css";
+import { FaCircleCheck } from "react-icons/fa6";
 
 export function FormularioProducto({
   datosForm,
@@ -8,6 +9,7 @@ export function FormularioProducto({
   manejarCambioImagen,
   estadoCarga,
   errorOperacion,
+  mensajeExito,
   stockTotal,
   manejarBlurPrecio,
   imagenKey,
@@ -37,6 +39,13 @@ export function FormularioProducto({
       {errorOperacion && (
         <p className={styles.errorMessage} role="alert">
           {errorOperacion}
+        </p>
+      )}
+
+      {mensajeExito && (
+        <p className={styles.successMessage} role="status" aria-live="polite">
+          <FaCircleCheck aria-hidden="true" />
+          <span>{mensajeExito}</span>
         </p>
       )}
 
