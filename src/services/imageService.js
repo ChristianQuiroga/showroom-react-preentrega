@@ -16,23 +16,36 @@ export async function subirImagen(imagenFile) {
   const formData = new FormData();
   formData.append("image", imagenFile);
 
-  const respuesta = await fetch(
-    `https://api.imgbb.com/1/upload?key=${apiKey}`,
-    {
-      method: "POST",
-      body: formData,
-    },
-  );
+  let respuesta;
 
-  if (!respuesta.ok) {
-    throw new Error(`Error HTTP al subir la imagen: ${respuesta.status}`);
+  try {
+    respuesta = await fetch(
+      `https://api.imgbb.com/1/upload?key=${apiKey}`,
+      {
+        method: "POST",
+        body: formData,
+      },
+    );
+  } catch (error) {
+    console.error("No se pudo conectar con ImgBB:", error);
+    throw new Error(
+      "No se pudo conectar con ImgBB. Revisá tu conexión e intentá de nuevo.",
+    );
   }
 
-  const datos = await respuesta.json();
+  let datos;
 
-  if (!datos.success || !datos.data?.url) {
+  try {
+    datos = await respuesta.json();
+  } catch (error) {
+    console.error("ImgBB devolvió una respuesta inválida:", error);
+    throw new Error("ImgBB respondió de forma inesperada. Intentá de nuevo.");
+  }
+
+  if (!respuesta.ok || !datos.success || !datos.data?.url) {
+    console.error("ImgBB rechazó la carga:", datos.error ?? datos);
     throw new Error(
-      datos.error?.message || "ImgBB no devolvió una URL válida.",
+      "ImgBB no pudo recibir la imagen. Revisá el archivo e intentá de nuevo.",
     );
   }
 

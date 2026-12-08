@@ -1,9 +1,18 @@
 //  import ProductCard from "../ProducCard/ProductCard";
 import { useState } from "react";
 import styles from "./Item.module.css";
+import styled from "styled-components";
+import { FaCartPlus } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import { useCart } from "../../../context/useCart";
 import { formatearPrecio } from "../../../utils/formatearPrecio";
+
+const EstrellaFavorito = styled.span`
+  font-size: 24px;
+  cursor: pointer;
+  color: ${({ $activo }) => ($activo ? "#c28a50" : "var(--color-accent)")};
+  line-height: 1;
+`;
 
 function Item({
   id,
@@ -70,9 +79,9 @@ function Item({
       <div className={styles.cardTitle}>
         <h3>{nombre}</h3>
 
-        <span className={styles.favorito} onClick={marcarComoFavorito}>
+        <EstrellaFavorito $activo={esFavorito} onClick={marcarComoFavorito}>
           {esFavorito ? "⭐" : "☆"}
-        </span>
+        </EstrellaFavorito>
       </div>
 
       {/*      <p>
@@ -140,7 +149,8 @@ function Item({
         onClick={agregarAlCarrito}
         disabled={!talleSeleccionado || cantidad === 0}
       >
-        Agregar al Carrito
+        <FaCartPlus aria-hidden="true" />
+        <span> Agregar al Carrito</span>
       </button>
     </div>
   );

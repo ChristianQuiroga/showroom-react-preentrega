@@ -3,9 +3,8 @@ import { Link, useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { formatearPrecio } from "../../../utils/formatearPrecio";
 import { useCart } from "../../../context/useCart";
-
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "../../../firebase/config";
+import { Helmet } from "react-helmet-async";
+import { obtenerProductoPorId } from "../../../services/productService";
 
 function ProductDetail() {
   const { id } = useParams();
@@ -28,19 +27,12 @@ function ProductDetail() {
       setCantidad(1);
 
       try {
-        const docRef = doc(db, "productos", String(id));
-        const docSnap = await getDoc(docRef);
+        const productoEncontrado = await obtenerProductoPorId(id);
 
         if (activo) {
-          if (docSnap.exists()) {
-            setProducto({
-              ...docSnap.data(),
-              id: Number(docSnap.id),
-            });
-          } else {
-            setProducto(null);
-          }
+          setProducto(productoEncontrado);
         }
+        setCantidad;
       } catch (error) {
         if (activo) {
           setError(error.message);
@@ -100,6 +92,17 @@ function ProductDetail() {
 
   return (
     <section className={styles.productDetail}>
+      <Helmet>
+        <title>{producto.nombre} | Casa Cuero</title>
+        <meta
+          name="description"
+          content={
+            producto.descripcion ||
+            `Conocé ${producto.nombre} y sus talles disponibles en Casa Cuero.`
+          }
+        />
+      </Helmet>
+
       <Link to="/productos" className={styles.backLink}>
         ← Volver a productos
       </Link>
@@ -114,8 +117,8 @@ function ProductDetail() {
         </div>
 
         <div className={styles.productInfo}>
-          {producto.destacado && (
-            <span className={styles.featured}>Destacado</span>
+          {producto.oferta && (
+            <span className={styles.featured}>En Oferta</span>
           )}
 
           {producto.categoria && (
@@ -151,16 +154,18 @@ function ProductDetail() {
           <div className={styles.quantityControls}>
             <button
               type="button"
+              className={styles.quantityButton}
               disabled={!talleSeleccionado || cantidad <= 1}
               onClick={() => setCantidad(cantidad - 1)}
             >
               −
             </button>
 
-            <span>{cantidad}</span>
+            <span className={styles.quantity}>{cantidad}</span>
 
             <button
               type="button"
+              className={styles.quantityButton}
               disabled={!talleSeleccionado || cantidad >= stockTalle}
               onClick={() => setCantidad(cantidad + 1)}
             >

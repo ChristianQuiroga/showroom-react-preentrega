@@ -31,3 +31,15 @@ export async function deleteCoupon(id) {
   const couponRef = doc(db, "cupones", id);
   await deleteDoc(couponRef);
 }
+
+// GET
+export async function getCouponByCode(code) {
+  const coupons = await getCoupons();
+  const normalizedCode = code.trim().toUpperCase();
+
+  return (
+    coupons.find(
+      (coupon) => coupon.codigo?.trim().toUpperCase() === normalizedCode,
+    ) ?? null
+  );
+}

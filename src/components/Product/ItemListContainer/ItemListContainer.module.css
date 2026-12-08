@@ -12,6 +12,96 @@
   padding: 2.5rem 1.5rem 3.5rem;
 }
 
+.catalogControls {
+  width: min(100%, 42rem);
+}
+
+.catalogTitle {
+  margin: 0;
+  color: #35101b;
+  text-align: center;
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.searchLabel {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: #35101b;
+  font-weight: 700;
+}
+
+.searchInput {
+  padding-left: 2.75rem;
+  min-height: 3rem;
+  border-color: #d6d9d6;
+  background-color: #fffefa;
+}
+
+.searchInput:focus {
+  border-color: #9b6b3d;
+  box-shadow: 0 0 0 0.2rem rgb(155 107 61 / 18%);
+}
+
+.searchField {
+  position: relative;
+  width: 100%;
+}
+
+.searchIcon {
+  position: absolute;
+  top: 50%;
+  left: 1rem;
+  transform: translateY(-50%);
+  color: #526273;
+  pointer-events: none;
+}
+
+.resultCount {
+  margin: 0.5rem 0 0;
+  color: #526273;
+  font-size: 0.95rem;
+}
+
+.emptyState {
+  text-align: center;
+  color: #526273;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  color: #35101b;
+}
+
+.paginationButton {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid #6e3b45;
+  border-radius: 0.5rem;
+  background: #fffefa;
+  color: #4a1726;
+  font: inherit;
+  cursor: pointer;
+}
+
+.paginationButton:hover:not(:disabled) {
+  background: #4a1726;
+  color: #fff;
+}
+
+.paginationButton:focus-visible {
+  outline: 3px solid #c28a50;
+  outline-offset: 2px;
+}
+
+.paginationButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
 @media (max-width: 600px) {
   .container {
     padding: 1.75rem 1rem 2.5rem;

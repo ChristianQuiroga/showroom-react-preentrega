@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import {
   eliminarProducto,
   obtenerProductos,
@@ -12,6 +12,7 @@ export function ProductManagementContainer() {
   const [errorCarga, setErrorCarga] = useState("");
   const [errorAccion, setErrorAccion] = useState("");
   const [productoAEditar, setProductoAEditar] = useState(null);
+  const formularioRef = useRef(null);
 
   useEffect(() => {
     async function cargarProductos() {
@@ -28,6 +29,15 @@ export function ProductManagementContainer() {
 
     cargarProductos();
   }, []);
+
+  useEffect(() => {
+    if (!productoAEditar) return;
+
+    formularioRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }, [productoAEditar]);
 
   const manejarProductoGuardado = (productoGuardado) => {
     setProductos((anteriores) => {
@@ -62,6 +72,9 @@ export function ProductManagementContainer() {
 
     try {
       await eliminarProducto(id);
+      if (productoAEditar?.id === id) {
+        setProductoAEditar(null);
+      }
 
       setProductos((anteriores) =>
         anteriores.filter((producto) => producto.id !== id),
@@ -85,18 +98,21 @@ export function ProductManagementContainer() {
       {errorAccion && <p role="alert">{errorAccion}</p>}
 
       {productoAEditar && (
-        <FormularioContainer
-          key={productoAEditar.id}
-          productoAEditar={productoAEditar}
-          onProductoGuardado={manejarProductoGuardado}
-          onCancelarEdicion={manejarCancelarEdicion}
-        />
+        <div ref={formularioRef}>
+          <FormularioContainer
+            key={productoAEditar.id}
+            productoAEditar={productoAEditar}
+            onProductoGuardado={manejarProductoGuardado}
+            onCancelarEdicion={manejarCancelarEdicion}
+          />
+        </div>
       )}
 
       <ProductManagementList
         productos={productos}
         onEditar={setProductoAEditar}
         onEliminar={manejarEliminar}
+        accionesDeshabilitadas={Boolean(productoAEditar)}
       />
     </main>
   );

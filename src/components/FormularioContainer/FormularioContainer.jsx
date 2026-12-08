@@ -22,29 +22,26 @@ export default function FormularioContainer({
       .toLowerCase(),
     descripcion: productoAEditar?.descripcion ?? "",
     imagen: productoAEditar?.imagen ?? "",
-    destacado: productoAEditar?.destacado ?? false,
-    talles: productoAEditar
-      ? (productoAEditar.talles ?? []).map((item) => ({
-          talle: item.talle,
-          cantidad: item.cantidad,
-        }))
-      : [
-          { talle: "S", cantidad: 0 },
-          { talle: "M", cantidad: 0 },
-          { talle: "L", cantidad: 0 },
-          { talle: "XL", cantidad: 0 },
-        ],
+    oferta: productoAEditar?.oferta ?? false,
+    talles: ["S", "M", "L", "XL"].map((talle) => ({
+      talle,
+      cantidad:
+        productoAEditar?.talles?.find((item) => item.talle === talle)
+          ?.cantidad ?? 0,
+    })),
   }));
 
   // 1. Nuevo estado para el archivo de imagen
   const [imagenFile, setImagenFile] = useState(null);
   const [vistaPreviaArchivo, setVistaPreviaArchivo] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [estadoCarga, setEstadoCarga] = useState("");
+  const [errorOperacion, setErrorOperacion] = useState("");
   const [imagenKey, setImagenKey] = useState(0);
 
   // Manejar cambios en los inputs del formulario
   const manejarCambio = (evento) => {
     const { name, value, type, checked } = evento.target;
+    setErrorOperacion("");
     setDatosForm((anteriores) => ({
       ...anteriores,
       [name]: type === "checkbox" ? checked : value,
@@ -88,6 +85,7 @@ export default function FormularioContainer({
   // 2. Nueva función para manejar el cambio del input de archivo "file"
   const manejarCambioImagen = (evento) => {
     const file = evento.target.files?.[0] ?? null;
+    setErrorOperacion("");
     setImagenFile(file);
 
     if (!file) {
@@ -103,6 +101,7 @@ export default function FormularioContainer({
   // Enviar los datos del formulario a la API
   const manejarEnvio = async (evento) => {
     evento.preventDefault();
+    setErrorOperacion("");
 
     // Validamos los datos del formulario antes de enviarlos
     const nombre = datosForm.nombre.trim();
@@ -144,13 +143,15 @@ export default function FormularioContainer({
       return;
     }
 
-    setLoading(true); // Iniciamos el estado de carga
+    setEstadoCarga(imagenFile ? "subiendo-imagen" : "validando-imagen");
     //await new Promise((resolve) => setTimeout(resolve, 3000)); //
 
     try {
       const urlImagen = imagenFile
         ? await subirImagen(imagenFile)
         : datosForm.imagen.trim() || productoAEditar?.imagen;
+
+      setEstadoCarga("validando-imagen");
 
       const imagenCargada = await new Promise((resolver) => {
         const imagen = new Image();
@@ -161,16 +162,20 @@ export default function FormularioContainer({
       });
 
       if (!imagenCargada) {
-        alert("No se pudo cargar la imagen. Revisá la URL o la ruta.");
+        setErrorOperacion(
+          "No se pudo cargar la imagen. Revisá que el enlace sea directo y volvé a intentarlo.",
+        );
         return;
       }
+
+      setEstadoCarga("guardando-producto");
 
       const productoCompleto = {
         nombre,
         precio,
         categoria: datosForm.categoria.trim(),
         descripcion: datosForm.descripcion.trim(),
-        destacado: datosForm.destacado,
+        oferta: datosForm.oferta,
         imagen: urlImagen,
         talles: datosForm.talles.map((item) => ({
           talle: item.talle,
@@ -206,7 +211,7 @@ export default function FormularioContainer({
         categoria: "",
         descripcion: "",
         imagen: "",
-        destacado: false,
+        oferta: false,
         talles: [
           { talle: "S", cantidad: 0 },
           { talle: "M", cantidad: 0 },
@@ -221,9 +226,11 @@ export default function FormularioContainer({
       onProductoGuardado?.(productoGuardado);
     } catch (error) {
       console.error("Error al preparar el producto:", error);
-      alert(error.message);
+      setErrorOperacion(
+        error.message || "No se pudo guardar el producto. Intentá de nuevo.",
+      );
     } finally {
-      setLoading(false);
+      setEstadoCarga("");
     }
   };
 
@@ -234,7 +241,8 @@ export default function FormularioContainer({
       manejarCambioTalle={manejarCambioTalle}
       manejarEnvio={manejarEnvio}
       manejarCambioImagen={manejarCambioImagen}
-      loading={loading}
+      estadoCarga={estadoCarga}
+      errorOperacion={errorOperacion}
       stockTotal={stockTotal}
       manejarBlurPrecio={manejarBlurPrecio}
       imagenKey={imagenKey}

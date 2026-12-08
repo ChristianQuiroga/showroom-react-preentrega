@@ -2,13 +2,7 @@
 flex-wrap para que se acomoden en varias filas y gap para separar los productos.
 Requerido por el profesor. */
 
-
 .container {
   box-sizing: border-box;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.25rem;
-  justify-content: center;
   width: 100%;
-  padding-inline: clamp(0.5rem, 2vw, 1rem);
 }

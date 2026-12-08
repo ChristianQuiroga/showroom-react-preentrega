@@ -5,6 +5,7 @@ import {
   deleteDoc,
   doc,
   getDocs,
+  getDoc,
   runTransaction,
   updateDoc,
 } from "firebase/firestore";
@@ -68,4 +69,18 @@ export async function actualizarProducto(id, datosActualizados) {
 export async function eliminarProducto(id) {
   const productoRef = doc(db, "productos", String(id));
   await deleteDoc(productoRef);
+}
+
+export async function obtenerProductoPorId(id) {
+  const productoRef = doc(db, "productos", String(id));
+  const productoSnap = await getDoc(productoRef);
+
+  if (!productoSnap.exists()) {
+    return null;
+  }
+
+  return {
+    ...productoSnap.data(),
+    id: Number(productoSnap.id),
+  };
 }

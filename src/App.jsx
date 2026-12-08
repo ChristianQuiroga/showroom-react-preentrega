@@ -12,6 +12,8 @@ import CartPage from "./pages/Cart/CartPage";
 import Home from "./pages/Home/Home";
 import LoginPage from "./pages/Auth/LoginPage";
 import RegisterPage from "./pages/Auth/RegisterPage";
+import ContactPage from "./pages/Contact/ContactPage";
+import ProfilePage from "./pages/Profile/ProfilePage";
 
 import { CouponManagement } from "./components/CouponManagement/CouponManagement";
 import { ProductManagementContainer } from "./components/ProductManagement/ProductManagementContainer";
@@ -37,12 +39,21 @@ function App() {
           element={<TeamListContainer Mensaje="Nuestro equipo" />}
         />
 
-        <Route path="/contacto" element={<h1>Contacto</h1>} />
+        <Route path="/contacto" element={<ContactPage />} />
 
         <Route path="carrito" element={<CartPage />} />
 
         <Route path="/login" element={<LoginPage />} />
         <Route path="/registro" element={<RegisterPage />} />
+
+        <Route
+          path="/perfil"
+          element={
+            <ProtectedRoute>
+              <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path="/alta"

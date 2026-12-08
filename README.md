@@ -21,6 +21,9 @@ Aplicación de comercio electrónico desarrollada como proyecto final del curso 
 - Vite
 - React Router
 - Firebase Authentication y Cloud Firestore
+- Bootstrap y React-Bootstrap
+- styled-components
+- React Icons y React Helmet
 - CSS Modules
 - ImgBB para la carga opcional de imágenes desde archivos
 
@@ -55,7 +58,7 @@ cp .env.example .env.development
 cp .env.example .env.production
 ~~~
 
-Completá las variables correspondientes en cada archivo. Para desarrollo local, alcanza con configurar `.env.development`. Para compilar localmente, configurá también `.env.production`. En Vercel, cargá las variables en la configuración del proyecto. No publiques ni subas archivos `.env` al repositorio.
+Completá las variables correspondientes en cada archivo. Para desarrollo local, alcanza con configurar `.env.development`. Para compilar localmente, configurá también `.env.production`. En Vercel o Netlify, cargá las variables en la configuración del sitio y volvé a desplegar después de modificarlas. No publiques ni subas archivos `.env` al repositorio.
 
 Variables utilizadas:
 
@@ -101,10 +104,11 @@ npm run preview
 | `/productos` | Catálogo | Público |
 | `/producto/:id` | Detalle del producto | Público |
 | `/nosotros` | Equipo | Público |
-| `/contacto` | Contacto | Público; vista básica |
+| `/contacto` | Contacto | Público |
 | `/carrito` | Carrito de compras | Público |
 | `/login` | Inicio de sesión | Público |
 | `/registro` | Registro | Público |
+| `/perfil` | Perfil de usuario | Requiere autenticación |
 | `/alta` | Alta de productos | Administrador |
 | `/admin/productos` | Gestión de productos | Administrador |
 | `/admin/cupones` | Gestión de cupones | Administrador |
@@ -134,11 +138,29 @@ Las variables con prefijo `VITE_` se incluyen en el código del navegador. No co
 1. Ejecutá `npm run lint` y corregí los errores informados.
 2. Ejecutá `npm run build` y confirmá que se genere `dist/`.
 3. Revisá la compilación con `npm run preview`.
-4. Configurá las variables de entorno de producción en el proveedor de hosting.
-5. En Firebase Authentication, agregá el dominio publicado a los dominios autorizados.
-6. Revisá el sitio en pantallas pequeñas, tablet y escritorio, y probá las rutas principales.
-7. Confirmá que las reglas de Firestore permitan las operaciones necesarias sin habilitar escrituras públicas.
-8. Verificá que las rutas internas sigan funcionando al recargar la página desde el hosting.
+
+### Vercel
+
+- Directorio raíz: raíz del repositorio.
+- Comando de build: `npm run build`.
+- Directorio de salida: `dist`.
+- `vercel.json` reescribe las rutas de React Router hacia `index.html`, para que las rutas internas también funcionen al recargar.
+- Cargá las variables `VITE_FIREBASE_*` y, si vas a subir imágenes desde archivos, `VITE_IMGBB_API_KEY` en la configuración del proyecto.
+
+### Netlify
+
+- Base directory: raíz del repositorio.
+- Build command: `npm run build`.
+- Publish directory: `dist`.
+- `public/_redirects` ya configura el fallback a `index.html` para las rutas de React Router.
+- Cargá las mismas variables `VITE_FIREBASE_*` y, opcionalmente, `VITE_IMGBB_API_KEY` en la configuración del sitio.
+
+### Pasos comunes
+
+1. En Firebase Authentication, agregá el dominio publicado a los dominios autorizados.
+2. Confirmá que las reglas de Firestore permitan las lecturas necesarias y limiten las escrituras a las operaciones y usuarios autorizados.
+3. Revisá el sitio en pantallas pequeñas, tablet y escritorio, y probá las rutas principales.
+4. Recargá rutas internas como `/productos`, `/contacto` y `/perfil` desde el hosting para comprobar el fallback.
 
 ## Compatibilidad antes de entregar
 
